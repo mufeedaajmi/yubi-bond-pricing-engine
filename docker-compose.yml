@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: yubi_bonds
+      MYSQL_USER: yubi
+      MYSQL_PASSWORD: yubi_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    ports: ["3306:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_pass"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/yubi_bonds?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: yubi
+      DB_PASSWORD: yubi_pass
+    ports: ["8080:8080"]
